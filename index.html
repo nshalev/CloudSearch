@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Visual Search Task</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #13131a;
+  --surface2: #1a1a24;
+  --border: #2a2a3a;
+  --text: #e8e8f0;
+  --text-dim: #8888a0;
+  --accent: #6c8aff;
+  --accent-glow: rgba(108,138,255,0.15);
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ─── SETTINGS PANEL ─── */
+#settings-screen {
+  position: fixed; inset: 0;
+  display: flex;
+  background: var(--bg);
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.settings-sidebar {
+  width: 260px;
+  min-height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 0;
+  flex-shrink: 0;
+}
+
+.settings-sidebar h1 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0 24px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+
+.settings-sidebar .subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  padding: 0 24px;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.nav-item {
+  display: block;
+  padding: 10px 24px;
+  font-size: 13px;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover, .nav-item.active {
+  color: var(--text);
+  background: var(--accent-glow);
+  border-left-color: var(--accent);
+}
+
+.settings-main {
+  flex: 1;
+  padding: 36px 48px;
+  max-width: 780px;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.section-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.param-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.param-group {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.param-group.full { grid-column: 1 / -1; }
+
+.param-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.param-sublabel {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+.param-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.param-input:focus { border-color: var(--accent); }
+
+.param-input[type="color"] {
+  height: 36px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.param-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.param-row .param-input { flex: 1; }
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.slider-row input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+.slider-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  min-width: 40px;
+  text-align: right;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.15); }
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--accent); }
+
+.btn-bar {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.config-section {
+  display: none;
+}
+.config-section.active { display: block; }
+
+/* ─── INSTRUCTIONS SCREEN ─── */
+#instructions-screen {
+  position: fixed; inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 90;
+}
+
+.instructions-box {
+  max-width: 600px;
+  text-align: center;
+  padding: 48px;
+}
+
+.instructions-box h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.instructions-box p {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.7;
+  margin-bottom: 16px;
+}
+
+.instructions-box .demo-area {
+  display: inline-flex;
+  gap: 32px;
+  margin: 24px 0;
+  align-items: center;
+}
+
+.demo-stim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.demo-stim svg { width: 48px; height: 48px; }
+.demo-stim span { font-size: 12px; color: var(--text-dim); }
+
+/* ─── TASK DISPLAY ─── */
+#task-screen {
+  position: fixed; inset: 0;
+  display: none;
+  background: #808080;
+  cursor: crosshair;
+  z-index: 80;
+}
+
+#task-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#hud {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 24px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  z-index: 5;
+  pointer-events: none;
+}
+.hud-item { display: flex; gap: 6px; align-items: center; }
+.hud-label { color: rgba(255,255,255,0.5); }
+.hud-value { color: #fff; font-weight: 500; }
+
+#btn-terminate {
+  background: rgba(248,113,113,0.15);
+  color: #f87171;
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: 12px;
+  padding: 4px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.15s;
+}
+#btn-terminate:hover {
+  background: rgba(248,113,113,0.3);
+  border-color: #f87171;
+}
+
+/* ─── FEEDBACK OVERLAY ─── */
+#feedback-overlay {
+  position: fixed; inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  z-index: 85;
+  cursor: pointer;
+}
+
+.feedback-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  text-align: center;
+  min-width: 320px;
+}
+
+.feedback-card h3 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.feedback-stat {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.feedback-detail {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.feedback-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.feedback-prompt {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* ─── RESULTS SCREEN ─── */
+#results-screen {
+  position: fixed; inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  z-index: 95;
+}
+
+.results-box {
+  text-align: center;
+  padding: 48px;
+}
+
+.results-box h2 {
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.results-stats {
+  display: flex;
+  gap: 32px;
+  justify-content: center;
+  margin: 28px 0;
+}
+
+.result-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 28px;
+  min-width: 140px;
+}
+
+.result-item .val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.result-item .label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 4px;
+}
+
+select.param-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238888a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ SETTINGS SCREEN ════════════ -->
+<div id="settings-screen">
+  <div class="settings-sidebar">
+    <h1>DVS Task</h1>
+    <div class="subtitle">Dynamic Visual Search<br>Configurable Experiment</div>
+    <div class="nav-item active" data-section="timing">Timing</div>
+    <div class="nav-item" data-section="stimuli">Stimuli</div>
+    <div class="nav-item" data-section="visual">Visual / Display</div>
+    <div class="nav-item" data-section="prediction">Prediction Structure</div>
+    <div class="nav-item" data-section="trials">Trials &amp; Blocks</div>
+  </div>
+  <div class="settings-main">
+
+    <!-- TIMING -->
+    <div class="config-section active" id="sec-timing">
+      <div class="section-title">Timing Parameters</div>
+      <div class="section-desc">Control the temporal dynamics of stimulus presentation. Default values match the original Shalev, Boettcher &amp; Nobre (2024) paradigm.</div>
+      <div class="param-grid">
+        <div class="param-group">
+          <div class="param-label">Fade-in duration (s)</div>
+          <input type="number" class="param-input" id="cfg-fadeIn" value="1.33" step="0.01" min="0.1">
+          <div class="param-sublabel">Time for stimulus to reach max opacity</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Hold duration (s)</div>
+          <input type="number" class="param-input" id="cfg-hold" value="1.33" step="0.01" min="0.1">
+          <div class="param-sublabel">Time at max opacity before fade-out</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Fade-out duration (s)</div>
+          <input type="number" class="param-input" id="cfg-fadeOut" value="1.33" step="0.01" min="0.1">
+          <div class="param-sublabel">Time to disappear after hold</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Max opacity</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-maxOpacity" min="0.1" max="1.0" step="0.05" value="0.8">
+            <span class="slider-val" id="val-maxOpacity">0.8</span>
+          </div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Earliest onset (s)</div>
+          <input type="number" class="param-input" id="cfg-onsetMin" value="0.6" step="0.1" min="0">
+          <div class="param-sublabel">Earliest possible stimulus onset from trial start</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Latest onset (s)</div>
+          <input type="number" class="param-input" id="cfg-onsetMax" value="10.0" step="0.1" min="1">
+          <div class="param-sublabel">Latest possible stimulus onset from trial start</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Variable target jitter (ms)</div>
+          <input type="number" class="param-input" id="cfg-jitter" value="500" step="50" min="0">
+          <div class="param-sublabel">±ms added to variable target onsets</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STIMULI -->
+    <div class="config-section" id="sec-stimuli">
+      <div class="section-title">Stimulus Counts</div>
+      <div class="section-desc">Number of targets and distractors per trial.</div>
+      <div class="param-grid">
+        <div class="param-group">
+          <div class="param-label">Predictable targets / trial</div>
+          <input type="number" class="param-input" id="cfg-nPredTargets" value="4" min="1" max="12">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Variable targets / trial</div>
+          <input type="number" class="param-input" id="cfg-nVarTargets" value="4" min="0" max="12">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Distractors / trial</div>
+          <input type="number" class="param-input" id="cfg-nDistractors" value="16" min="0" max="40">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Total onset slots</div>
+          <input type="number" class="param-input" id="cfg-nSlots" value="24" min="8" max="48">
+          <div class="param-sublabel">Evenly spaced time-points for assigning onsets</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISUAL -->
+    <div class="config-section" id="sec-visual">
+      <div class="section-title">Visual / Display</div>
+      <div class="section-desc">Appearance of stimuli and the background.</div>
+      <div class="param-grid">
+        <div class="param-group">
+          <div class="param-label">Stimulus size (% of screen height)</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-stimSize" min="2" max="15" step="0.5" value="7">
+            <span class="slider-val" id="val-stimSize">7%</span>
+          </div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Stimulus colour</div>
+          <input type="color" class="param-input" id="cfg-stimColor" value="#000000">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Background noise level</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-noiseLevel" min="0" max="100" step="5" value="60">
+            <span class="slider-val" id="val-noiseLevel">60</span>
+          </div>
+          <div class="param-sublabel">0 = solid grey, 100 = maximum noise contrast</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Background base colour</div>
+          <input type="color" class="param-input" id="cfg-bgColor" value="#808080">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Noise spectral exponent</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-noiseExponent" min="0.5" max="3.0" step="0.1" value="1.3">
+            <span class="slider-val" id="val-noiseExponent">1.3</span>
+          </div>
+          <div class="param-sublabel">1/f^(2×exp) fractal noise. 1.3 = original paper (mkFract). Lower = rougher, higher = smoother.</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Stimulus edge padding (%)</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-edgePad" min="2" max="15" step="1" value="5">
+            <span class="slider-val" id="val-edgePad">5%</span>
+          </div>
+          <div class="param-sublabel">Minimum distance from screen edge</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PREDICTION -->
+    <div class="config-section" id="sec-prediction">
+      <div class="section-title">Prediction Structure</div>
+      <div class="section-desc">How predictable targets are assigned to time bins and spatial quadrants.</div>
+      <div class="param-grid">
+        <div class="param-group">
+          <div class="param-label">Number of time bins</div>
+          <input type="number" class="param-input" id="cfg-nBins" value="4" min="1" max="8">
+          <div class="param-sublabel">Onset slots are divided into this many equal bins. One predictable target onset is drawn from each bin.</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Quadrant assignment</div>
+          <select class="param-input" id="cfg-quadAssign">
+            <option value="random">Random (one per quadrant)</option>
+            <option value="fixed">Fixed (TL → TR → BL → BR)</option>
+          </select>
+          <div class="param-sublabel">How predictable targets map to spatial quadrants.</div>
+        </div>
+        <div class="param-group full">
+          <div class="param-label">Click tolerance (px)</div>
+          <div class="slider-row">
+            <input type="range" id="cfg-clickTol" min="0" max="80" step="5" value="20">
+            <span class="slider-val" id="val-clickTol">20</span>
+          </div>
+          <div class="param-sublabel">Extra radius around stimulus that counts as a hit (0 = exact stimulus bounds only).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRIALS -->
+    <div class="config-section" id="sec-trials">
+      <div class="section-title">Trials &amp; Blocks</div>
+      <div class="section-desc">Structure of the experimental session.</div>
+      <div class="param-grid">
+        <div class="param-group">
+          <div class="param-label">Practice trials</div>
+          <input type="number" class="param-input" id="cfg-nPractice" value="3" min="0" max="20">
+          <div class="param-sublabel">All-random trials before experimental block</div>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Experimental trials</div>
+          <input type="number" class="param-input" id="cfg-nExperimental" value="30" min="1" max="100">
+        </div>
+        <div class="param-group">
+          <div class="param-label">Inter-trial mode</div>
+          <select class="param-input" id="cfg-itiMode">
+            <option value="self">Self-paced (press Space)</option>
+            <option value="auto">Auto-start after timeout</option>
+          </select>
+        </div>
+        <div class="param-group">
+          <div class="param-label">Auto-start delay (s)</div>
+          <input type="number" class="param-input" id="cfg-itiDelay" value="5" step="0.5" min="1">
+          <div class="param-sublabel">Only used in auto-start mode</div>
+        </div>
+        <div class="param-group full">
+          <div class="param-label">Participant ID (optional)</div>
+          <input type="text" class="param-input" id="cfg-pid" placeholder="e.g. P001">
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-bar">
+      <button class="btn btn-primary" id="btn-start">▶ Start Experiment</button>
+      <button class="btn btn-secondary" id="btn-reset">Reset Defaults</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ INSTRUCTIONS SCREEN ════════════ -->
+<div id="instructions-screen">
+  <div class="instructions-box">
+    <h2>Dynamic Visual Search</h2>
+    <p>Your task is to find upward-pointing triangles (▲) among downward-pointing triangles (▼). Click on each target as soon as you spot it.</p>
+    <div class="demo-area">
+      <div class="demo-stim">
+        <svg viewBox="0 0 40 40"><polygon points="20,4 36,36 4,36" fill="#222"/></svg>
+        <span style="color:var(--success)">Target — click me</span>
+      </div>
+      <div class="demo-stim">
+        <svg viewBox="0 0 40 40"><polygon points="20,36 4,4 36,4" fill="#222"/></svg>
+        <span style="color:var(--danger)">Distractor — ignore</span>
+      </div>
+    </div>
+    <p>Stimuli will gradually fade in and out of a noisy background. Each trial lasts several seconds. Try to find as many targets as possible.</p>
+    <p id="practice-note" style="color:var(--warn)"></p>
+    <button class="btn btn-primary" id="btn-begin" style="margin-top:24px">Begin</button>
+  </div>
+</div>
+
+<!-- ════════════ TASK SCREEN ════════════ -->
+<div id="task-screen">
+  <canvas id="task-canvas"></canvas>
+  <div id="hud">
+    <div class="hud-item"><span class="hud-label">Trial</span><span class="hud-value" id="hud-trial">1/30</span></div>
+    <div class="hud-item"><span class="hud-label">Found</span><span class="hud-value" id="hud-found">0/8</span></div>
+    <div class="hud-item"><span class="hud-label">Time</span><span class="hud-value" id="hud-time">0.0s</span></div>
+    <button id="btn-terminate" title="Terminate experiment">✕ End</button>
+  </div>
+</div>
+
+<!-- ════════════ FEEDBACK OVERLAY ════════════ -->
+<div id="feedback-overlay">
+  <div class="feedback-card">
+    <h3>Trial Complete</h3>
+    <div class="feedback-stat" id="fb-hits">0/8</div>
+    <div class="feedback-detail">targets found</div>
+    <div class="feedback-sub" id="fb-remaining"></div>
+    <div class="feedback-prompt" id="fb-prompt">Press SPACE to continue</div>
+    <button id="btn-terminate-fb" style="margin-top:16px; background:transparent; border:1px solid rgba(248,113,113,0.3); color:#f87171; border-radius:8px; padding:8px 16px; font-family:'DM Sans',sans-serif; font-size:12px; cursor:pointer; opacity:0.6;">Terminate Experiment</button>
+  </div>
+</div>
+
+<!-- ════════════ RESULTS SCREEN ════════════ -->
+<div id="results-screen">
+  <div class="results-box">
+    <h2 id="res-heading">Experiment Complete</h2>
+    <div id="res-trials-info" style="font-size:13px; color:var(--text-dim); margin-bottom:20px;"></div>
+    <div class="results-stats">
+      <div class="result-item">
+        <div class="val" id="res-hitrate">—</div>
+        <div class="label">Overall Hit Rate</div>
+      </div>
+      <div class="result-item">
+        <div class="val" id="res-pred-hr">—</div>
+        <div class="label">Predictable HR</div>
+      </div>
+      <div class="result-item">
+        <div class="val" id="res-var-hr">—</div>
+        <div class="label">Variable HR</div>
+      </div>
+      <div class="result-item">
+        <div class="val" id="res-rt">—</div>
+        <div class="label">Mean RT (ms)</div>
+      </div>
+    </div>
+    <div class="btn-bar" style="justify-content:center; border:none;">
+      <button class="btn btn-primary" id="btn-download">⬇ Download CSV</button>
+      <button class="btn btn-secondary" id="btn-restart">New Session</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONFIG & STATE
+// ═══════════════════════════════════════════════════
+const DEFAULTS = {
+  fadeIn: 1.33, hold: 1.33, fadeOut: 1.33, maxOpacity: 0.8,
+  onsetMin: 0.6, onsetMax: 10.0, jitter: 500,
+  nPredTargets: 4, nVarTargets: 4, nDistractors: 16, nSlots: 24,
+  stimSize: 7, stimColor: '#000000',
+  noiseLevel: 60, bgColor: '#808080', noiseExponent: 1.3, edgePad: 5,
+  nBins: 4, quadAssign: 'random', clickTol: 20,
+  nPractice: 3, nExperimental: 30, itiMode: 'self', itiDelay: 5,
+  pid: ''
+};
+
+let CFG = { ...DEFAULTS };
+let allTrialData = [];
+let state = {};
+let terminateRequested = false;
+let activeTrialCleanup = null; // function to call to abort current trial
+
+// ═══════════════════════════════════════════════════
+// UI: Settings Navigation
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.config-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + item.dataset.section).classList.add('active');
+  });
+});
+
+// Slider live values
+['maxOpacity','stimSize','noiseLevel','noiseExponent','edgePad','clickTol'].forEach(id => {
+  const el = document.getElementById('cfg-' + id);
+  const vEl = document.getElementById('val-' + id);
+  if (el && vEl) {
+    el.addEventListener('input', () => {
+      let v = el.value;
+      if (id === 'stimSize' || id === 'edgePad') v += '%';
+      vEl.textContent = v;
+    });
+  }
+});
+
+function readConfig() {
+  CFG.fadeIn = +document.getElementById('cfg-fadeIn').value;
+  CFG.hold = +document.getElementById('cfg-hold').value;
+  CFG.fadeOut = +document.getElementById('cfg-fadeOut').value;
+  CFG.maxOpacity = +document.getElementById('cfg-maxOpacity').value;
+  CFG.onsetMin = +document.getElementById('cfg-onsetMin').value;
+  CFG.onsetMax = +document.getElementById('cfg-onsetMax').value;
+  CFG.jitter = +document.getElementById('cfg-jitter').value;
+  CFG.nPredTargets = +document.getElementById('cfg-nPredTargets').value;
+  CFG.nVarTargets = +document.getElementById('cfg-nVarTargets').value;
+  CFG.nDistractors = +document.getElementById('cfg-nDistractors').value;
+  CFG.nSlots = +document.getElementById('cfg-nSlots').value;
+  CFG.stimSize = +document.getElementById('cfg-stimSize').value;
+  CFG.stimColor = document.getElementById('cfg-stimColor').value;
+  CFG.noiseLevel = +document.getElementById('cfg-noiseLevel').value;
+  CFG.bgColor = document.getElementById('cfg-bgColor').value;
+  CFG.noiseExponent = +document.getElementById('cfg-noiseExponent').value;
+  CFG.edgePad = +document.getElementById('cfg-edgePad').value;
+  CFG.nBins = +document.getElementById('cfg-nBins').value;
+  CFG.quadAssign = document.getElementById('cfg-quadAssign').value;
+  CFG.clickTol = +document.getElementById('cfg-clickTol').value;
+  CFG.nPractice = +document.getElementById('cfg-nPractice').value;
+  CFG.nExperimental = +document.getElementById('cfg-nExperimental').value;
+  CFG.itiMode = document.getElementById('cfg-itiMode').value;
+  CFG.itiDelay = +document.getElementById('cfg-itiDelay').value;
+  CFG.pid = document.getElementById('cfg-pid').value;
+}
+
+function writeConfig(c) {
+  document.getElementById('cfg-fadeIn').value = c.fadeIn;
+  document.getElementById('cfg-hold').value = c.hold;
+  document.getElementById('cfg-fadeOut').value = c.fadeOut;
+  document.getElementById('cfg-maxOpacity').value = c.maxOpacity;
+  document.getElementById('val-maxOpacity').textContent = c.maxOpacity;
+  document.getElementById('cfg-onsetMin').value = c.onsetMin;
+  document.getElementById('cfg-onsetMax').value = c.onsetMax;
+  document.getElementById('cfg-jitter').value = c.jitter;
+  document.getElementById('cfg-nPredTargets').value = c.nPredTargets;
+  document.getElementById('cfg-nVarTargets').value = c.nVarTargets;
+  document.getElementById('cfg-nDistractors').value = c.nDistractors;
+  document.getElementById('cfg-nSlots').value = c.nSlots;
+  document.getElementById('cfg-stimSize').value = c.stimSize;
+  document.getElementById('val-stimSize').textContent = c.stimSize + '%';
+  document.getElementById('cfg-stimColor').value = c.stimColor;
+  document.getElementById('cfg-noiseLevel').value = c.noiseLevel;
+  document.getElementById('val-noiseLevel').textContent = c.noiseLevel;
+  document.getElementById('cfg-bgColor').value = c.bgColor;
+  document.getElementById('cfg-noiseExponent').value = c.noiseExponent;
+  document.getElementById('val-noiseExponent').textContent = c.noiseExponent;
+  document.getElementById('cfg-edgePad').value = c.edgePad;
+  document.getElementById('val-edgePad').textContent = c.edgePad + '%';
+  document.getElementById('cfg-nBins').value = c.nBins;
+  document.getElementById('cfg-quadAssign').value = c.quadAssign;
+  document.getElementById('cfg-clickTol').value = c.clickTol;
+  document.getElementById('val-clickTol').textContent = c.clickTol;
+  document.getElementById('cfg-nPractice').value = c.nPractice;
+  document.getElementById('cfg-nExperimental').value = c.nExperimental;
+  document.getElementById('cfg-itiMode').value = c.itiMode;
+  document.getElementById('cfg-itiDelay').value = c.itiDelay;
+  document.getElementById('cfg-pid').value = c.pid || '';
+}
+
+document.getElementById('btn-reset').addEventListener('click', () => writeConfig(DEFAULTS));
+
+// ═══════════════════════════════════════════════════
+// EXPERIMENT LOGIC
+// ═══════════════════════════════════════════════════
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function linspace(start, end, n) {
+  if (n === 1) return [start];
+  const step = (end - start) / (n - 1);
+  return Array.from({ length: n }, (_, i) => start + i * step);
+}
+
+// Generate the 24 onset slots and assign predictable onsets once for the block
+function generateBlockStructure() {
+  const slots = linspace(CFG.onsetMin, CFG.onsetMax, CFG.nSlots);
+  const slotsPerBin = Math.floor(CFG.nSlots / CFG.nBins);
+
+  // Pick one onset per bin for predictable targets
+  const predOnsets = [];
+  for (let b = 0; b < CFG.nBins; b++) {
+    const binSlots = slots.slice(b * slotsPerBin, (b + 1) * slotsPerBin);
+    predOnsets.push(binSlots[Math.floor(Math.random() * binSlots.length)]);
+  }
+
+  // Assign quadrants
+  const quadrants = ['TL', 'TR', 'BL', 'BR'];
+  let assignedQuads;
+  if (CFG.quadAssign === 'fixed') {
+    assignedQuads = quadrants.slice(0, CFG.nPredTargets);
+  } else {
+    assignedQuads = shuffle(quadrants).slice(0, CFG.nPredTargets);
+  }
+
+  // Map: each predictable target gets a fixed onset, quadrant, and timeBin
+  const predTargets = [];
+  for (let i = 0; i < CFG.nPredTargets; i++) {
+    predTargets.push({
+      onset: predOnsets[i % predOnsets.length],
+      quadrant: assignedQuads[i % assignedQuads.length],
+      timeBin: (i % predOnsets.length) + 1
+    });
+  }
+
+  // Remaining onset slots for variable targets & distractors
+  const usedOnsets = new Set(predOnsets.map(o => o.toFixed(4)));
+  const remainingSlots = slots.filter(s => !usedOnsets.has(s.toFixed(4)));
+
+  return { slots, predTargets, remainingSlots };
+}
+
+function quadrantBounds(quad, W, H, pad) {
+  const p = pad;
+  const hw = W / 2, hh = H / 2;
+  switch (quad) {
+    case 'TL': return { xMin: p, xMax: hw, yMin: p, yMax: hh };
+    case 'TR': return { xMin: hw, xMax: W - p, yMin: p, yMax: hh };
+    case 'BL': return { xMin: p, xMax: hw, yMin: hh, yMax: H - p };
+    case 'BR': return { xMin: hw, xMax: W - p, yMin: hh, yMax: H - p };
+  }
+}
+
+function randomInBounds(bounds, size) {
+  const half = size / 2;
+  const x = bounds.xMin + half + Math.random() * (bounds.xMax - bounds.xMin - size);
+  const y = bounds.yMin + half + Math.random() * (bounds.yMax - bounds.yMin - size);
+  return { x, y };
+}
+
+function generateTrialStimuli(blockStruct, isPractice) {
+  // Use actual screen CSS dimensions, not canvas buffer pixels
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const stimPx = (CFG.stimSize / 100) * H;
+  const padPx = (CFG.edgePad / 100) * Math.min(W, H);
+  const stimuli = [];
+  const placedPositions = [];
+
+  function nonOverlapping(bounds) {
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const pos = randomInBounds(bounds, stimPx);
+      let ok = true;
+      for (const p of placedPositions) {
+        const dx = pos.x - p.x, dy = pos.y - p.y;
+        if (Math.sqrt(dx*dx + dy*dy) < stimPx * 1.2) { ok = false; break; }
+      }
+      if (ok) { placedPositions.push(pos); return pos; }
+    }
+    const pos = randomInBounds(bounds, stimPx);
+    placedPositions.push(pos);
+    return pos;
+  }
+
+  const fullBounds = { xMin: padPx, xMax: W - padPx, yMin: padPx, yMax: H - padPx };
+
+  // Predictable targets (or all random if practice)
+  let stimIndex = 0;
+  if (!isPractice) {
+    for (let pi = 0; pi < blockStruct.predTargets.length; pi++) {
+      const pt = blockStruct.predTargets[pi];
+      const bounds = quadrantBounds(pt.quadrant, W, H, padPx);
+      const pos = nonOverlapping(bounds);
+      stimuli.push({
+        type: 'target', predictable: true,
+        onset: pt.onset,
+        quadrant: pt.quadrant,
+        timeBin: pt.timeBin,
+        x: pos.x, y: pos.y,
+        size: stimPx,
+        stimIndex: ++stimIndex,
+        hit: false, hitTime: null
+      });
+    }
+  }
+
+  // Variable targets
+  const nVar = isPractice ? (CFG.nPredTargets + CFG.nVarTargets) : CFG.nVarTargets;
+  if (isPractice) stimIndex = 0;
+  const availableSlots = shuffle([...blockStruct.remainingSlots]);
+  for (let i = 0; i < nVar; i++) {
+    let onset = availableSlots[i % availableSlots.length];
+    // jitter
+    onset += (Math.random() * 2 - 1) * (CFG.jitter / 1000);
+    onset = Math.max(CFG.onsetMin, Math.min(onset, CFG.onsetMax));
+    const pos = nonOverlapping(fullBounds);
+    stimuli.push({
+      type: 'target', predictable: false,
+      onset,
+      quadrant: null,
+      timeBin: null,
+      x: pos.x, y: pos.y,
+      size: stimPx,
+      stimIndex: ++stimIndex,
+      hit: false, hitTime: null
+    });
+  }
+
+  // Distractors
+  // Assign remaining slots (+ jitter) to distractors
+  const predOnsetSet = new Set(blockStruct.predTargets.map(p => p.onset.toFixed(4)));
+  const usedByVarTargets = new Set();
+  stimuli.filter(s => s.type === 'target' && !s.predictable).forEach(s => usedByVarTargets.add(s.onset.toFixed(4)));
+  
+  const distSlots = shuffle(blockStruct.slots.filter(s => {
+    return !predOnsetSet.has(s.toFixed(4));
+  }));
+  
+  for (let i = 0; i < CFG.nDistractors; i++) {
+    let onset = distSlots[i % distSlots.length];
+    onset += (Math.random() * 2 - 1) * (CFG.jitter / 1000);
+    onset = Math.max(CFG.onsetMin, Math.min(onset, CFG.onsetMax));
+    const pos = nonOverlapping(fullBounds);
+    stimuli.push({
+      type: 'distractor', predictable: false,
+      onset,
+      quadrant: null,
+      x: pos.x, y: pos.y,
+      size: stimPx,
+      hit: false, hitTime: null
+    });
+  }
+
+  return stimuli;
+}
+
+// ═══════════════════════════════════════════════════
+// RENDERING
+// ═══════════════════════════════════════════════════
+
+let noiseImageData = null;
+
+// ── 1/f Fractal Noise Generator ──
+// Replicates mkFract from matlabPyrTools: generates 1/f^(2*exponent) noise
+// by filtering white noise in the frequency domain.
+function generateFractalNoise(width, height, exponent) {
+  // Work at power-of-2 for FFT efficiency; we'll crop later
+  const N = Math.max(width, height);
+  // Use next power of 2 for FFT, but cap to avoid huge allocations
+  const size = Math.min(1024, Math.pow(2, Math.ceil(Math.log2(N))));
+
+  // Generate white noise
+  const re = new Float32Array(size * size);
+  const im = new Float32Array(size * size);
+  for (let i = 0; i < re.length; i++) {
+    // Box-Muller for Gaussian white noise
+    const u1 = Math.random() || 1e-10;
+    const u2 = Math.random();
+    re[i] = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    im[i] = 0;
+  }
+
+  // 2D FFT (in-place, using separable 1D FFTs)
+  fft2d(re, im, size, size, 1);
+
+  // Apply 1/f^exponent filter in frequency domain
+  const halfW = size / 2;
+  const halfH = size / 2;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const fx = (x <= halfW) ? x : x - size;
+      const fy = (y <= halfH) ? y : y - size;
+      const freq = Math.sqrt(fx * fx + fy * fy);
+      const idx = y * size + x;
+      if (freq === 0) {
+        re[idx] = 0;
+        im[idx] = 0;
+      } else {
+        const scale = 1.0 / Math.pow(freq, exponent);
+        re[idx] *= scale;
+        im[idx] *= scale;
+      }
+    }
+  }
+
+  // Inverse FFT
+  fft2d(re, im, size, size, -1);
+
+  // Crop to desired size & normalize to 0–1
+  const out = new Float32Array(width * height);
+  let minVal = Infinity, maxVal = -Infinity;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const v = re[y * size + x];
+      out[y * width + x] = v;
+      if (v < minVal) minVal = v;
+      if (v > maxVal) maxVal = v;
+    }
+  }
+  const range = maxVal - minVal || 1;
+  for (let i = 0; i < out.length; i++) {
+    out[i] = (out[i] - minVal) / range;
+  }
+  return out;
+}
+
+// Cooley-Tukey 1D FFT (radix-2, in-place)
+function fft1d(re, im, n, dir) {
+  // Bit-reversal permutation
+  let j = 0;
+  for (let i = 0; i < n - 1; i++) {
+    if (i < j) {
+      let tmp = re[i]; re[i] = re[j]; re[j] = tmp;
+      tmp = im[i]; im[i] = im[j]; im[j] = tmp;
+    }
+    let k = n >> 1;
+    while (k <= j) { j -= k; k >>= 1; }
+    j += k;
+  }
+  // FFT butterfly
+  for (let len = 2; len <= n; len <<= 1) {
+    const halfLen = len >> 1;
+    const angle = dir * 2 * Math.PI / len;
+    const wRe = Math.cos(angle);
+    const wIm = Math.sin(angle);
+    for (let i = 0; i < n; i += len) {
+      let curRe = 1, curIm = 0;
+      for (let jj = 0; jj < halfLen; jj++) {
+        const a = i + jj;
+        const b = a + halfLen;
+        const tRe = curRe * re[b] - curIm * im[b];
+        const tIm = curRe * im[b] + curIm * re[b];
+        re[b] = re[a] - tRe;
+        im[b] = im[a] - tIm;
+        re[a] += tRe;
+        im[a] += tIm;
+        const newCurRe = curRe * wRe - curIm * wIm;
+        curIm = curRe * wIm + curIm * wRe;
+        curRe = newCurRe;
+      }
+    }
+  }
+  if (dir === -1) {
+    for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+}
+
+// Separable 2D FFT
+function fft2d(re, im, rows, cols, dir) {
+  const rowRe = new Float32Array(cols);
+  const rowIm = new Float32Array(cols);
+  // Transform rows
+  for (let y = 0; y < rows; y++) {
+    const off = y * cols;
+    for (let x = 0; x < cols; x++) { rowRe[x] = re[off + x]; rowIm[x] = im[off + x]; }
+    fft1d(rowRe, rowIm, cols, dir);
+    for (let x = 0; x < cols; x++) { re[off + x] = rowRe[x]; im[off + x] = rowIm[x]; }
+  }
+  // Transform columns
+  const colRe = new Float32Array(rows);
+  const colIm = new Float32Array(rows);
+  for (let x = 0; x < cols; x++) {
+    for (let y = 0; y < rows; y++) { colRe[y] = re[y * cols + x]; colIm[y] = im[y * cols + x]; }
+    fft1d(colRe, colIm, rows, dir);
+    for (let y = 0; y < rows; y++) { re[y * cols + x] = colRe[y]; im[y * cols + x] = colIm[y]; }
+  }
+}
+
+function generateNoiseBackground(ctx, W, H) {
+  const level = CFG.noiseLevel / 100;
+  const exponent = CFG.noiseExponent;
+
+  // Generate at a power-of-2 resolution for FFT, sized to cover the screen well
+  // MATLAB used mkFract([2*patchHeight, 2*patchWidth], 1.3) ≈ 700x1000
+  // We use 512x512 minimum, or next power of 2 up to 1024
+  const maxDim = Math.max(W, H);
+  const noiseDim = Math.min(1024, Math.pow(2, Math.ceil(Math.log2(Math.min(maxDim, 1024)))));
+
+  const fractal = generateFractalNoise(noiseDim, noiseDim, exponent);
+
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = noiseDim;
+  offCanvas.height = noiseDim;
+  const offCtx = offCanvas.getContext('2d');
+  const imgData = offCtx.createImageData(noiseDim, noiseDim);
+  const d = imgData.data;
+
+  // Replicate MATLAB: fractal is normalised 0–1, then scaled to 0–255.
+  // The 'level' slider blends between a flat mid-grey and the full fractal texture.
+  for (let i = 0; i < fractal.length; i++) {
+    const fracVal = fractal[i] * 255;           // full fractal: 0–255
+    const flatVal = 128;                         // mid-grey baseline
+    const v = Math.round(flatVal * (1 - level) + fracVal * level);
+    const clamped = Math.min(255, Math.max(0, v));
+    d[i * 4]     = clamped;
+    d[i * 4 + 1] = clamped;
+    d[i * 4 + 2] = clamped;
+    d[i * 4 + 3] = 255;
+  }
+  offCtx.putImageData(imgData, 0, 0);
+
+  // Scale up to full display size with bilinear filtering (smooth like MATLAB texture)
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(offCanvas, 0, 0, W, H);
+}
+
+function drawTriangle(ctx, x, y, size, pointing, color, opacity) {
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  const half = size / 2;
+  if (pointing === 'up') {
+    ctx.moveTo(x, y - half);
+    ctx.lineTo(x + half, y + half);
+    ctx.lineTo(x - half, y + half);
+  } else {
+    ctx.moveTo(x, y + half);
+    ctx.lineTo(x + half, y - half);
+    ctx.lineTo(x - half, y - half);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function stimulusOpacity(stim, t) {
+  const elapsed = t - stim.onset;
+  const totalDur = CFG.fadeIn + CFG.hold + CFG.fadeOut;
+  if (elapsed < 0 || elapsed > totalDur) return 0;
+  if (elapsed < CFG.fadeIn) return (elapsed / CFG.fadeIn) * CFG.maxOpacity;
+  if (elapsed < CFG.fadeIn + CFG.hold) return CFG.maxOpacity;
+  return (1 - (elapsed - CFG.fadeIn - CFG.hold) / CFG.fadeOut) * CFG.maxOpacity;
+}
+
+function isVisible(stim, t) {
+  return stimulusOpacity(stim, t) > 0.001;
+}
+
+// ═══════════════════════════════════════════════════
+// TRIAL RUNNER
+// ═══════════════════════════════════════════════════
+
+let animFrame = null;
+
+function sizeCanvas() {
+  const canvas = document.getElementById('task-canvas');
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Store CSS dimensions for positioning logic
+  canvas._cssW = w;
+  canvas._cssH = h;
+  return { w, h, ctx, dpr };
+}
+
+function runTrial(stimuli, trialIndex, totalTrials, isPractice, onComplete) {
+  const canvas = document.getElementById('task-canvas');
+  const { w: W, h: H, ctx, dpr } = sizeCanvas();
+
+  const totalTargets = stimuli.filter(s => s.type === 'target').length;
+  const trialDuration = CFG.onsetMax + CFG.fadeIn + CFG.hold + CFG.fadeOut + 0.5;
+  let foundCount = 0;
+  const trialStartTime = performance.now();
+  let lastClickResponseTime = null;
+
+  // Pre-generate noise at CSS resolution, then snapshot the full buffer
+  generateNoiseBackground(ctx, W, H);
+  // Save/restore must use the raw pixel buffer
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const bgSnapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  ctx.restore();
+
+  // HUD
+  const prefix = isPractice ? 'P' : '';
+  document.getElementById('hud-trial').textContent = `${prefix}${isPractice ? trialIndex + 1 : trialIndex + 1}/${isPractice ? CFG.nPractice : CFG.nExperimental}`;
+  document.getElementById('hud-found').textContent = `0/${totalTargets}`;
+
+  // Click feedback rings
+  const clickRings = [];
+
+  function handleClick(e) {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    const t = (performance.now() - trialStartTime) / 1000;
+
+    // Check targets
+    let hitAny = false;
+    for (const stim of stimuli) {
+      if (stim.type !== 'target' || stim.hit) continue;
+      if (!isVisible(stim, t)) continue;
+      const dx = mx - stim.x, dy = my - stim.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist <= stim.size / 2 + CFG.clickTol) {
+        stim.hit = true;
+        stim.hitTime = t;
+        stim.hitRT = t - stim.onset;
+        stim.responseOnsetInterval = lastClickResponseTime !== null ? (stim.onset - lastClickResponseTime) : stim.onset;
+        lastClickResponseTime = t;
+        foundCount++;
+        hitAny = true;
+        clickRings.push({ x: stim.x, y: stim.y, t: performance.now(), success: true });
+        document.getElementById('hud-found').textContent = `${foundCount}/${totalTargets}`;
+        break;
+      }
+    }
+    if (!hitAny) {
+      // Check if clicked a distractor
+      for (const stim of stimuli) {
+        if (stim.type !== 'distractor') continue;
+        if (!isVisible(stim, t)) continue;
+        const dx = mx - stim.x, dy = my - stim.y;
+        if (Math.sqrt(dx*dx + dy*dy) <= stim.size / 2 + CFG.clickTol) {
+          clickRings.push({ x: mx, y: my, t: performance.now(), success: false });
+          // Record false alarm with same columns as target rows
+          const faTotalDur = CFG.fadeIn + CFG.hold + CFG.fadeOut;
+          allTrialData.push({
+            pid: CFG.pid,
+            trialNum: trialIndex + 1,
+            isPractice: isPractice ? 1 : 0,
+            stimIndex: '',
+            stimType: 'distractor',
+            predictability: 'distractor',
+            timeBin: '',
+            quadrant: '',
+            onsetTime: stim.onset.toFixed(3),
+            fadeInEnd: (stim.onset + CFG.fadeIn).toFixed(3),
+            holdEnd: (stim.onset + CFG.fadeIn + CFG.hold).toFixed(3),
+            offsetTime: (stim.onset + faTotalDur).toFixed(3),
+            visibleDuration: faTotalDur.toFixed(3),
+            stimX: Math.round(stim.x),
+            stimY: Math.round(stim.y),
+            stimXNorm: (stim.x / W).toFixed(4),
+            stimYNorm: (stim.y / H).toFixed(4),
+            stimSizePx: Math.round(stim.size),
+            hit: 0,
+            rt: '',
+            hitTime: '',
+            hitOpacity: '',
+            responseOnsetInterval: '',
+            falseAlarm: 1,
+            clickX: Math.round(mx),
+            clickY: Math.round(my),
+            screenW: W,
+            screenH: H,
+            trialDuration: (CFG.onsetMax + CFG.fadeIn + CFG.hold + CFG.fadeOut + 0.5).toFixed(2),
+            maxOpacity: CFG.maxOpacity,
+            fadeInDur: CFG.fadeIn,
+            holdDur: CFG.hold,
+            fadeOutDur: CFG.fadeOut
+          });
+          break;
+        }
+      }
+    }
+  }
+
+  canvas.addEventListener('click', handleClick);
+
+  // Register cleanup for terminate
+  function cleanup() {
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+    canvas.removeEventListener('click', handleClick);
+  }
+  activeTrialCleanup = cleanup;
+
+  function frame() {
+    // Check for termination
+    if (terminateRequested) {
+      cleanup();
+      activeTrialCleanup = null;
+      terminateRequested = false;
+      showResults(true);
+      return;
+    }
+
+    const now = performance.now();
+    const t = (now - trialStartTime) / 1000;
+
+    document.getElementById('hud-time').textContent = t.toFixed(1) + 's';
+
+    // Draw background
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.putImageData(bgSnapshot, 0, 0);
+    ctx.restore();
+    const curDpr = window.devicePixelRatio || 1;
+    ctx.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+    // Draw stimuli
+    for (const stim of stimuli) {
+      const opacity = stimulusOpacity(stim, t);
+      if (opacity <= 0.001) continue;
+      const pointing = stim.type === 'target' ? 'up' : 'down';
+      // If hit, briefly flash green then stop rendering
+      if (stim.hit && stim.type === 'target') {
+        const sinceHit = t - stim.hitTime;
+        if (sinceHit < 0.3) {
+          drawTriangle(ctx, stim.x, stim.y, stim.size, pointing, '#22c55e', Math.max(0, 0.9 - sinceHit * 3));
+        }
+        continue;
+      }
+      drawTriangle(ctx, stim.x, stim.y, stim.size, pointing, CFG.stimColor, opacity);
+    }
+
+    // Click rings
+    for (let i = clickRings.length - 1; i >= 0; i--) {
+      const ring = clickRings[i];
+      const age = (now - ring.t) / 1000;
+      if (age > 0.4) { clickRings.splice(i, 1); continue; }
+      ctx.save();
+      ctx.strokeStyle = ring.success ? 'rgba(34,197,94,' + (1 - age * 2.5) + ')' : 'rgba(248,113,113,' + (1 - age * 2.5) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ring.x, ring.y, 10 + age * 40, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (t < trialDuration) {
+      animFrame = requestAnimationFrame(frame);
+    } else {
+      // Trial done
+      canvas.removeEventListener('click', handleClick);
+
+      // Record data for all targets
+      const totalDur = CFG.fadeIn + CFG.hold + CFG.fadeOut;
+      for (const stim of stimuli) {
+        if (stim.type !== 'target') continue;
+        allTrialData.push({
+          pid: CFG.pid,
+          trialNum: trialIndex + 1,
+          isPractice: isPractice ? 1 : 0,
+          stimIndex: stim.stimIndex,
+          stimType: 'target',
+          predictability: stim.predictable ? 'predictable' : 'variable',
+          timeBin: stim.timeBin || '',
+          quadrant: stim.quadrant || '',
+          onsetTime: stim.onset.toFixed(3),
+          fadeInEnd: (stim.onset + CFG.fadeIn).toFixed(3),
+          holdEnd: (stim.onset + CFG.fadeIn + CFG.hold).toFixed(3),
+          offsetTime: (stim.onset + totalDur).toFixed(3),
+          visibleDuration: totalDur.toFixed(3),
+          stimX: Math.round(stim.x),
+          stimY: Math.round(stim.y),
+          stimXNorm: (stim.x / W).toFixed(4),
+          stimYNorm: (stim.y / H).toFixed(4),
+          stimSizePx: Math.round(stim.size),
+          hit: stim.hit ? 1 : 0,
+          rt: stim.hit ? (stim.hitRT * 1000).toFixed(1) : '',
+          hitTime: stim.hit ? stim.hitTime.toFixed(3) : '',
+          hitOpacity: stim.hit ? stimulusOpacity(stim, stim.hitTime).toFixed(3) : '',
+          responseOnsetInterval: stim.responseOnsetInterval !== undefined ? stim.responseOnsetInterval.toFixed(3) : '',
+          falseAlarm: 0,
+          clickX: '',
+          clickY: '',
+          screenW: W,
+          screenH: H,
+          trialDuration: trialDuration.toFixed(2),
+          maxOpacity: CFG.maxOpacity,
+          fadeInDur: CFG.fadeIn,
+          holdDur: CFG.hold,
+          fadeOutDur: CFG.fadeOut
+        });
+      }
+
+      onComplete(foundCount, totalTargets);
+    }
+  }
+
+  animFrame = requestAnimationFrame(frame);
+}
+
+// ═══════════════════════════════════════════════════
+// EXPERIMENT CONTROLLER
+// ═══════════════════════════════════════════════════
+
+function showScreen(id) {
+  ['settings-screen','instructions-screen','task-screen','feedback-overlay','results-screen'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+  });
+  const el = document.getElementById(id);
+  if (id === 'instructions-screen' || id === 'feedback-overlay' || id === 'results-screen') {
+    el.style.display = 'flex';
+  } else {
+    el.style.display = id === 'settings-screen' ? 'flex' : 'block';
+  }
+}
+
+function startExperiment() {
+  readConfig();
+  allTrialData = [];
+  
+  const blockStruct = generateBlockStructure();
+
+  const totalTrials = CFG.nPractice + CFG.nExperimental;
+  let currentTrial = 0;
+
+  // Show instructions
+  const pNote = document.getElementById('practice-note');
+  if (CFG.nPractice > 0) {
+    pNote.textContent = `You'll start with ${CFG.nPractice} practice trial${CFG.nPractice > 1 ? 's' : ''}.`;
+  } else {
+    pNote.textContent = '';
+  }
+  showScreen('instructions-screen');
+
+  function runNext() {
+    const isPractice = currentTrial < CFG.nPractice;
+    const trialIdx = isPractice ? currentTrial : currentTrial - CFG.nPractice;
+    
+    showScreen('task-screen');
+    
+    const stimuli = generateTrialStimuli(blockStruct, isPractice);
+    
+    runTrial(stimuli, trialIdx, isPractice ? CFG.nPractice : CFG.nExperimental, isPractice, (found, total) => {
+      currentTrial++;
+      
+      if (currentTrial >= totalTrials) {
+        showResults();
+        return;
+      }
+
+      // Show feedback
+      showScreen('feedback-overlay');
+      document.getElementById('fb-hits').textContent = `${found}/${total}`;
+      const remaining = totalTrials - currentTrial;
+      const isPract = currentTrial < CFG.nPractice;
+      document.getElementById('fb-remaining').textContent = isPract
+        ? `${CFG.nPractice - currentTrial} practice trial${CFG.nPractice - currentTrial !== 1 ? 's' : ''} remaining`
+        : `${CFG.nExperimental - (currentTrial - CFG.nPractice)} trial${CFG.nExperimental - (currentTrial - CFG.nPractice) !== 1 ? 's' : ''} remaining`;
+
+      if (currentTrial === CFG.nPractice && CFG.nPractice > 0) {
+        document.getElementById('fb-remaining').textContent = 'Practice complete! Experimental trials begin next.';
+      }
+
+      if (CFG.itiMode === 'self') {
+        document.getElementById('fb-prompt').textContent = 'Press SPACE or click to continue';
+        let continued = false;
+        const handler = (e) => {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            if (continued) return;
+            continued = true;
+            document.removeEventListener('keydown', handler);
+            document.getElementById('feedback-overlay').removeEventListener('click', clickHandler);
+            runNext();
+          }
+        };
+        const clickHandler = (e) => {
+          if (continued) return;
+          continued = true;
+          document.removeEventListener('keydown', clickHandler);
+          document.removeEventListener('keydown', handler);
+          document.getElementById('feedback-overlay').removeEventListener('click', clickHandler);
+          runNext();
+        };
+        document.addEventListener('keydown', handler);
+        document.getElementById('feedback-overlay').addEventListener('click', clickHandler);
+      } else {
+        document.getElementById('fb-prompt').textContent = `Next trial in ${CFG.itiDelay}s...`;
+        setTimeout(runNext, CFG.itiDelay * 1000);
+      }
+    });
+  }
+
+  document.getElementById('btn-begin').onclick = () => runNext();
+}
+
+function showResults(terminated = false) {
+  showScreen('results-screen');
+
+  const expData = allTrialData.filter(d => d.isPractice === 0 && d.stimType === 'target');
+  const hits = expData.filter(d => d.hit === 1);
+  const total = expData.length;
+  const trialsCompleted = new Set(expData.map(d => d.trialNum)).size;
+
+  // Update heading and trial info
+  const heading = document.getElementById('res-heading');
+  if (terminated) {
+    heading.textContent = 'Experiment Terminated';
+    heading.style.color = 'var(--warn)';
+  } else {
+    heading.textContent = 'Experiment Complete';
+    heading.style.color = '';
+  }
+  document.getElementById('res-trials-info').textContent = terminated
+    ? `${trialsCompleted} of ${CFG.nExperimental} experimental trials completed · ${allTrialData.length} rows logged`
+    : `${trialsCompleted} trials · ${allTrialData.length} rows logged`;
+
+  document.getElementById('res-hitrate').textContent = total > 0 ? (hits.length / total * 100).toFixed(1) + '%' : '—';
+
+  const predData = expData.filter(d => d.predictability === 'predictable');
+  const predHits = predData.filter(d => d.hit === 1);
+  document.getElementById('res-pred-hr').textContent = predData.length > 0 ? (predHits.length / predData.length * 100).toFixed(1) + '%' : '—';
+
+  const varData = expData.filter(d => d.predictability === 'variable');
+  const varHits = varData.filter(d => d.hit === 1);
+  document.getElementById('res-var-hr').textContent = varData.length > 0 ? (varHits.length / varData.length * 100).toFixed(1) + '%' : '—';
+
+  const rts = hits.filter(d => d.rt !== '').map(d => +d.rt);
+  document.getElementById('res-rt').textContent = rts.length > 0 ? Math.round(rts.reduce((a,b) => a+b, 0) / rts.length) : '—';
+
+  document.getElementById('btn-download').style.display = allTrialData.length > 0 ? 'inline-flex' : 'none';
+}
+
+function downloadCSV() {
+  if (allTrialData.length === 0) { alert('No data to download.'); return; }
+  const headers = Object.keys(allTrialData[0]);
+  const rows = allTrialData.map(d => headers.map(h => {
+    const v = d[h];
+    // Escape values that might contain commas
+    if (typeof v === 'string' && v.includes(',')) return '"' + v + '"';
+    return v;
+  }).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `DVS_${CFG.pid || 'data'}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  // Delay cleanup to let browser start download
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+// ═══════════════════════════════════════════════════
+// EVENT BINDINGS
+// ═══════════════════════════════════════════════════
+
+document.getElementById('btn-start').addEventListener('click', startExperiment);
+document.getElementById('btn-download').addEventListener('click', downloadCSV);
+document.getElementById('btn-restart').addEventListener('click', () => {
+  showScreen('settings-screen');
+});
+
+// Terminate button: abort experiment mid-trial or from feedback screen
+document.getElementById('btn-terminate').addEventListener('click', (e) => {
+  e.stopPropagation(); // don't trigger task canvas click
+  if (animFrame) {
+    terminateRequested = true;
+  } else {
+    showResults(true);
+  }
+});
+
+// Terminate from feedback overlay
+document.getElementById('btn-terminate-fb').addEventListener('click', (e) => {
+  e.stopPropagation();
+  showResults(true);
+});
+
+// Handle resize (only re-size if not mid-trial; mid-trial resize would break positions)
+window.addEventListener('resize', () => {
+  // Canvas will be resized at next trial start
+});
+</script>
+</body>
+</html>
